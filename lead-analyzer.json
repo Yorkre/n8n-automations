@@ -1,0 +1,384 @@
+{
+  "name": "AI-B2B-Lead-Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M6ZEz7vB0yUpyhUbO8GbrCLTZjsMlI384cOW6Cd9_KM",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M6ZEz7vB0yUpyhUbO8GbrCLTZjsMlI384cOW6Cd9_KM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -592,
+        32
+      ],
+      "id": "5f1afd61-cee6-402d-b1af-aa7b062c45d1",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cGrpmlX5WBnaxS5D",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Escribe una propuesta de una sola frase para la empresa {{ $json.Empresa }}, ofreciéndoles servicios de automatización con IA para mejorar su eficiencia. Sé muy profesional.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -384,
+        32
+      ],
+      "id": "aea9eed5-0077-46aa-8cb0-f08bd54a15da",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        176
+      ],
+      "id": "03a3acbe-bac0-4da5-83bc-9cb3217f3733",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "cTc3ctX7LiQvE6kX",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1M6ZEz7vB0yUpyhUbO8GbrCLTZjsMlI384cOW6Cd9_KM",
+          "mode": "list",
+          "cachedResultName": "Lead_Analysis_B2B",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M6ZEz7vB0yUpyhUbO8GbrCLTZjsMlI384cOW6Cd9_KM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M6ZEz7vB0yUpyhUbO8GbrCLTZjsMlI384cOW6Cd9_KM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Propuesta": "={{ $json.text }}",
+            "row_number": "={{ $('Get row(s) in sheet').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Propuesta",
+              "displayName": "Propuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -96,
+        32
+      ],
+      "id": "3dff31a5-975f-4b3c-af09-6cae6d17b736",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cGrpmlX5WBnaxS5D",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -768,
+        32
+      ],
+      "id": "dd631dc4-971d-43ad-b2e7-163c4fa4d522",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "pedro3.perezsandoval@gmail.com",
+        "subject": "=Propuesta estratégica personalizada para {{ $('Get row(s) in sheet').item.json.Empresa }}",
+        "message": "={{ $json.Propuesta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        32
+      ],
+      "id": "7d36e56b-f579-48ba-ad17-787c267650d2",
+      "name": "Send a message",
+      "webhookId": "7bffa47b-9adc-48fe-a96b-d64de1d7ce28",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cRVe57LWGuIX47Je",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b29ae93d-bf43-4b01-8975-43ae07a9c310",
+              "leftValue": "={{ $('Get row(s) in sheet').item.json.Email }}",
+              "rightValue": "=@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "0994b5c9-42bc-45fc-8e23-bb68eda19234",
+              "leftValue": "={{ $json.Propuesta }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        32
+      ],
+      "id": "ad41ee4a-2d50-42b8-8a4e-9883dfb3911c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        272
+      ],
+      "id": "4250b807-0950-4cd2-8eb9-53d5ca6c8620",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "pedro3.perezsandoval@gmail.com",
+        "subject": "⚠️ FALLO CRÍTICO: Workflow Lead-Analyzer",
+        "message": "=Se ha detectado un error en la ejecución del flujo.  ID de Ejecución: {{ $json.execution.id }} Mensaje de error: {{ $json.execution.error.message }} Nodo que falló: {{ $json.execution.lastNodeExecuted }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        272
+      ],
+      "id": "cbf70140-d349-4380-b235-d9a848789553",
+      "name": "Send a message1",
+      "webhookId": "df85ddbe-cb33-4052-84a3-a37bce4a763a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cRVe57LWGuIX47Je",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Madrid",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "82c89d6a-edb4-4c59-a660-d3d7ea0e6fcd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "24741b49d831483fcb36c1098277bd6708050093c046dc7ff57035b7d1096591"
+  },
+  "id": "gfpb0XnFGisBlv9u",
+  "tags": []
+}
